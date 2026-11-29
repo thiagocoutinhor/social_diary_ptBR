@@ -5,7 +5,7 @@ if not ns.Locale.Is("ptBR") then return end
 
 ns.Locale.Add("ptBR", {
     -- UI/Journey/Caption.lua
-    ["Nothing of this level's road was kept."] = "Nada da estrada deste nível foi mantido.",
+    ["Nothing of this level's road was kept."] = "Nada da estrada deste nível foi mantida.",
     -- UI/Journey/CardPad.lua
     ["Go to the names"] = "Ir para os nomes",
     ["Put the card away"] = "Colocar o cartão de lado",
@@ -170,7 +170,7 @@ ns.Locale.Add("ptBR", {
     ["once|%s times##spoken##plural"] = "uma vez|%s vezes",
     ["killed you, then fell to you"] = "te matou, depois morreu para você",
     ["fell to you, then killed you"] = "morreu para você, depois te matou",
-    ["%1$s. You killed them %2$s.##fight, then the score"] = "%1$s. Você <they:o/a> matou %2$s.",
+    ["%1$s. You killed them %2$s.##fight, then the score"] = "%1$s. Você <they:o/ela> matou %2$s.",
     ["%1$s. They killed you %2$s.##fight, then the score"] = "%1$s. Matou você %2$s.",
     ["%1$s, then %2$s##company, then fight"] = "%1$s, depois %2$s",
     ["you'd meet again"] = "vocês se encontrariam novamente",
@@ -250,7 +250,7 @@ ns.Locale.Add("ptBR", {
     ["%1$s, and %2$s other|%1$s, and %2$s others##plural"] = "%1$s, e mais %2$s outro|%1$s, e mais %2$s outros",
     ["you died to %s"] = "você morreu para %s",
     ["you died"] = "você morreu",
-    ["and one you didn't keep|and %s you didn't keep##plural"] = "e um sem nome|e %s sem nome",
+    ["and one you didn't keep|and %s you didn't keep##plural"] = "e um que você não anotou|e %s que você não anotou",
     ["and %d other|and %d others##plural"] = "e mais %d outro|e mais %d outros",
     ["Nobody fell."] = "Ninguém caiu.",
     ["No noteworthy drops."] = "Nenhum item digno de nota.",
