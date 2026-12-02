@@ -288,6 +288,14 @@ function Glimpse.New(parent)
             local whole = line
             pieces[#pieces + 1] = { note = page.hinge, which = "hinge", heading = heading, line = line, sub = sub,
                 long = long, tip = function() return Style.TipList(whole) end }
+        elseif g.imported then
+            -- Someone an import keeps, with nothing the addon wrote to make
+            -- them matter: what the import knows, in the hinge's place, on
+            -- the same note. No leader: it is a tally, not a spot.
+            local heading, line, sub = PersonText.GlimpseImported(g.imported, now)
+            local whole = line
+            pieces[#pieces + 1] = { note = page.hinge, which = "import", heading = heading, line = line, sub = sub,
+                tip = function() return Style.TipList(whole) end }
         else
             page.hinge:Hide()
         end
@@ -311,7 +319,7 @@ function Glimpse.New(parent)
             local h = piece.note:Lay(x, y, w, piece.heading, piece.line, sub, piece.tip)
             bottom = math.max(bottom, y + h)
             if plated then
-                page.print:Lead(piece.which, piece.note)
+                if piece.which ~= "import" then page.print:Lead(piece.which, piece.note) end
                 y = y + h + C.gap
             end
         end
@@ -379,7 +387,11 @@ function Glimpse.New(parent)
         now = now or ns.Now()
         self.g = g
         LayHeader(g)
-        local pick = ns.PersonPlate.Glimpse(g.guid, g)
+        -- (first seen as a battleground's raid formed: no print. The
+        -- route there is the city you queued in, and a battleground's map
+        -- is no zone map the plates draw; the notes lie side by side, the
+        -- first naming the battleground. Jan, 30 Nov 2026)
+        local pick = not (g.first and g.first.match) and ns.PersonPlate.Glimpse(g.guid, g) or nil
         local plated = self.print:DrawGlimpse(pick, g, now)
         self.plated = plated
         local bottom = LayNotes(g, plated, now)

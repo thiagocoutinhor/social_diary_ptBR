@@ -153,6 +153,44 @@ for i, r in ipairs(Of(j, "road")) do
 end
 
 --------------------------------------------------------------------------
+Section("a boat ride is no road: it ends at one pier and starts at the other")
+
+j = Fresh()
+t = 3100000
+-- Walking to the pier, along y = 500.
+for i = 0, 20 do
+    J.Feed(j, S(t, 500 + i * 30, 500))
+    t = t + 5
+end
+-- Sailing: 125 yards a tick (25 a second), under the teleport's 200.
+for i = 1, 16 do
+    J.Feed(j, S(t, 1100 + i * 125, 500 + i * 60))
+    t = t + 5
+end
+-- Off at the far pier, walking on.
+for i = 1, 20 do
+    J.Feed(j, S(t, 3100 + i * 30, 1460))
+    t = t + 5
+end
+J.Settle(j)
+Eq(Kinds(j, "road"), 2, "the boat ride was not cut out of the road")
+for i, r in ipairs(Of(j, "road")) do
+    for _, p in ipairs(Yards(r)) do
+        Check((i == 1 and p[1] <= 1101) or (i == 2 and p[1] >= 3100), "a road runs out over the water")
+    end
+end
+
+-- An epic mount (14 yards a second) is still a road.
+j = Fresh()
+t = 3200000
+for i = 0, 30 do
+    J.Feed(j, S(t, 500 + i * 70, 500))
+    t = t + 5
+end
+J.Settle(j)
+Eq(Kinds(j, "road"), 1, "a fast mount was taken for a boat")
+
+--------------------------------------------------------------------------
 Section("a tick long after the last pauses (JRN-2)")
 
 j = Fresh()
@@ -820,6 +858,20 @@ do
     late.levels[12] = { at = d0 + 100, mapID = BARRENS, x = 0.5, y = 0.5 }
     Eq(Levels(R.Build(late, { now = d0 + 6000, level = 20, maxLevel = 60 })), "12 20",
         "a level kept later does not appear")
+
+    -- A road imported onto a character whose level now is lower (the Road
+    -- to Sixty import, lead 29 Nov): begun at 16, levels reached up to 20,
+    -- the character itself at 1. The top counts the route's highest level.
+    local imported = Fresh(16, BARRENS, d0)
+    imported.segments[1] = Road(d0 + 100, d0 + 700, 16)
+    for n = 17, 20 do
+        local at = d0 + (n - 16) * 1000
+        imported.levels[n] = { at = at, mapID = BARRENS, x = 0.5, y = 0.5 }
+        imported.segments[#imported.segments + 1] = Road(at + 100, at + 700, n)
+    end
+    r = R.Build(imported, { now = d0 + 6000, level = 1, maxLevel = 60 })
+    Eq(Levels(r), "16 17 18 19 20", "a road imported past the character's level: one entry a level, 16 to 20")
+    Check(r.entries[#r.entries].current, "level 20, the road's highest, is not the current entry")
 end
 
 --------------------------------------------------------------------------

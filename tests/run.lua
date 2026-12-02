@@ -3,6 +3,8 @@
 --   tests/run.lua -v              sections and everything the addon printed
 --   tests/run.lua trade diary     just those files
 --   tests/run.lua --locale deDE   the whole run in another client language
+--   --tz America/Los_Angeles      the whole run in another time zone (UTC
+--                                 unless named, whatever the machine's)
 --   --max-mb 1024 --max-sec 120   the guard's limits per file (the defaults);
 --                                 a file over either stops the run
 --
@@ -15,6 +17,8 @@ local here = (arg and arg[0] or "tests/run.lua"):match("^(.*)[/\\]") or "."
 
 local FILES = {
     "identity",
+    "save_guard",
+    "run_split",
     "changelog",
     "interactions",
     "trade",
@@ -30,10 +34,15 @@ local FILES = {
     "autoadd_rules",
     "autoadd_ui",
     "deaths",
+    "self_kill",
     "pvp",
     "battlegrounds",
     "matches",
     "match_story",
+    "arathi_story",
+    "arathi_page",
+    "match_capture",
+    "match_rows",
     "battleground_story_ui",
     "battleground_page",
     "battleground_social",
@@ -45,10 +54,12 @@ local FILES = {
     "skills",
     "skills_ui",
     "combat",
+    "close_call_flash",
     "questie",
     "journal_ui",
     "pad",
     "pad_settings",
+    "pad_import",
     "pad_yourdiary",
     "pad_plates", "pad_cards", "pad_full", "pad_run", "pad_battlegrounds", "pad_dungeon", "pad_people", "pad_people_edit", "pad_nearby", "pad_windows", "pad_intro", "pad_keys", "pad_round2", "pad_menu", "pad_choose", "pad_autoaddrules",
     "journey_ui",
@@ -78,6 +89,9 @@ local FILES = {
     "lucky_card",
     "ink_trail",
     "ink_blot",
+    "ink_wash",
+    "ink_area",
+    "ink_relief",
     "hand",
     "people",
     "reunion",
@@ -93,6 +107,9 @@ local FILES = {
     "minimap",
     "sightings",
     "strangers",
+    "capitals",
+    "rt60_import",
+    "rt60_backfill",
     "timeline",
     "person_plate",
     "person_page",
@@ -140,6 +157,7 @@ local FILES = {
     "toast_kinds",
     "fonts",
     "locale",
+    "first_letter",
 }
 
 dofile(here .. "/harness.lua").Run(here, FILES, arg)

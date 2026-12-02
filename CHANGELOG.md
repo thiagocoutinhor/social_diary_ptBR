@@ -6,6 +6,60 @@
 
 - Zone and dungeon names now read with their article in Brazilian Portuguese
 
+## [5.1.1]
+
+This update keeps your diary safer and more accurate: it warns you when a save file didn't load, and dungeon runs, boat rides, close calls as well as deaths by your own spells are recorded more faithfully.
+
+### Changes
+
+- The diary warns you in chat when a save file didn't load
+- A death to your own Hellfire, Demonic Rune or Sapper Charge now says so
+
+### Fixes
+
+- A second dungeon clear is no longer merged into the first run
+- Time logged out no longer counts as time inside a dungeon
+- Boat and zeppelin rides no longer draw a road across the sea
+- _Close calls_ are no longer recorded for fights that never got low
+- Dying to your own spell no longer counts as a fight with a player
+
+## [5.1.0]
+
+This Update brings Arathi Basin into _Your Diary_: every match gets its own hand-drawn map, placing the fights where you likely fought them. The people you meet in battlegrounds now show up in _Recently Nearby_, so you'll spot the same opponents coming back more easily.
+
+### Shiny new Things
+
+- Each Arathi Basin match gets its own hand-drawn map page
+  - It shows where you fought, fell, and took or held bases
+  - Margin strips pick out the moments you'd remember, like a nemesis
+- Opening the diary during a battleground shows that match's page directly
+- Names on a battleground's scoreboard can be clicked to open their page
+- Everyone on a battleground's scoreboard now shows up in _Recently nearby_
+- _Recently nearby_ now also works in dungeons and battlegrounds
+- _Auto-Add Rules_ can now count battleground groups
+  - Tick the new _Battlegrounds_ place in your existing rules
+
+### Changes
+
+- Battleground teammates now show as fought with, in the battleground itself
+  - This also updates people already in your diary
+
+### Fixes
+
+- The diary no longer names you as your own killer if you added yourself to your Diary (why though?)
+
+## [5.0.1]
+
+This Update lets you import your Road to Sixty data into the diary, and Chinese, Japanese, Korean and Thai first letters no longer show as boxes.
+
+### Shiny new Things
+
+- You can now import your Road to Sixty data into the Diary
+
+### Fixes
+
+- Chinese, Japanese, Korean and Thai first letters no longer show as boxes (#71, #79)
+
 ## [5.0.0]
 
 v5 is Social Diary's biggest update yet! This is the _customization_ update. It allows you to finally choose what each page of _Your Diary_ shows! Just right-click the map and select `Choose what's on this page...` and you can select or deselect to your heart's content.

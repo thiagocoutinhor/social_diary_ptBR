@@ -93,46 +93,16 @@ end
 -- Writing
 --------------------------------------------------------------------------
 
--- `data` is plain: { level, hostile, source }. `where` is one ns.Where()
--- snapshot. Returns "new" or "updated", and the row.
-function Sightings.Record(guid, data, where, now)
-    guid = ns.SafeGUID(guid)
-    if not guid then return nil end
-    now = now or ns.Now()
+-- A sighting at `now` folded into a row already kept.
+local function Extend(row, data, now)
+    if now > Last(row) then row.last = now end
+    if data.level then row.level = data.level end
+    if data.hostile then row.hostile = true end
+    return "updated", row
+end
 
-    local rows = ns.ListFor(ns.db.sightings, guid)
-
-    local enc = Encounter(guid, rows, now)
-
-    local function Extend(row)
-        if now > Last(row) then row.last = now end
-        if data.level then row.level = data.level end
-        if data.hostile then row.hostile = true end
-        return "updated", row
-    end
-
-    -- Rows are appended in time order, so the last hour is a suffix.
-    for i = #rows, 1, -1 do
-        local row = rows[i]
-        if row.time <= now - BUCKET_SECONDS then break end
-
-        if SamePlace(row, where) and row.me == ns.ownGUID then return Extend(row) end
-    end
-
-    -- #42: a zone line crossed together -- a zeppelin or boat full of
-    -- people, or someone walking beside you -- is still the one meeting,
-    -- not a second occasion. Seen within ENCOUNTER_GAP, they stay on the
-    -- row it began on (inside its hour, as SIG-4), filed where it began.
-    -- The rows, not the in-memory encounter, so a /reload mid-ride holds.
-    if #rows > 0 then
-        local latest = LatestRow(rows)
-        if latest.me == ns.ownGUID and latest.time > now - BUCKET_SECONDS
-            and now - Last(latest) <= ENCOUNTER_GAP then
-            return Extend(latest)
-        end
-    end
-
-    local row = {
+local function NewRow(data, where, now)
+    return {
         time = now,
         me = ns.ownGUID,  -- DAT-1: which of the user's characters saw them
         level = data.level,
@@ -144,8 +114,77 @@ function Sightings.Record(guid, data, where, now)
         hostile = data.hostile or nil,
         src = data.source,
     }
+end
+
+-- `data` is plain: { level, hostile, source }. `where` is one ns.Where()
+-- snapshot. Returns "new" or "updated", and the row.
+function Sightings.Record(guid, data, where, now)
+    guid = ns.SafeGUID(guid)
+    if not guid then return nil end
+    now = now or ns.Now()
+
+    local rows = ns.ListFor(ns.db.sightings, guid)
+
+    local enc = Encounter(guid, rows, now)
+
+    -- Rows are appended in time order, so the last hour is a suffix.
+    for i = #rows, 1, -1 do
+        local row = rows[i]
+        if row.time <= now - BUCKET_SECONDS then break end
+
+        if SamePlace(row, where) and row.me == ns.ownGUID then return Extend(row, data, now) end
+    end
+
+    -- #42: a zone line crossed together -- a zeppelin or boat full of
+    -- people, or someone walking beside you -- is still the one meeting,
+    -- not a second occasion. Seen within ENCOUNTER_GAP, they stay on the
+    -- row it began on (inside its hour, as SIG-4), filed where it began.
+    -- The rows, not the in-memory encounter, so a /reload mid-ride holds.
+    if #rows > 0 then
+        local latest = LatestRow(rows)
+        if latest.me == ns.ownGUID and latest.time > now - BUCKET_SECONDS
+            and now - Last(latest) <= ENCOUNTER_GAP then
+            return Extend(latest, data, now)
+        end
+    end
+
+    local row = NewRow(data, where, now)
     rows[#rows + 1] = row
     enc.newRow = true
+    ns.TouchSeen()
+    return "new", row
+end
+
+-- A sighting known only after the fact, dated `at`: a battleground's board,
+-- read at the match's end or, once, at a later login for a match still in
+-- the buffer (Capture/Matches.lua; Jan, 30 Nov 2026). Same `data` and
+-- `where` as Record, same returns.
+--
+-- Two things differ from Record. `at` can lie before rows already kept, so
+-- the row goes in at its place in time (every reader walks rows oldest
+-- first and stops early: Rollup, OnDay). And a row of the same place begun
+-- within the hour either side of `at` already holds it -- a teammate whose
+-- nameplate was sighted in the match -- so SIG-4 still gives one row a
+-- zone-hour. The encounter (REU-6) is left alone: it tells what happens
+-- now, and this happened before.
+function Sightings.RecordAt(guid, data, where, at)
+    guid = ns.SafeGUID(guid)
+    if not guid or type(at) ~= "number" then return nil end
+
+    local rows = ns.ListFor(ns.db.sightings, guid)
+
+    local pos = #rows + 1
+    for i = #rows, 1, -1 do
+        local row = rows[i]
+        if row.time <= at - BUCKET_SECONDS then break end
+        if row.time > at then pos = i end
+        if row.time < at + BUCKET_SECONDS and SamePlace(row, where) and row.me == ns.ownGUID then
+            return Extend(row, data, at)
+        end
+    end
+
+    local row = NewRow(data, where, at)
+    table.insert(rows, pos, row)
     ns.TouchSeen()
     return "new", row
 end
@@ -188,13 +227,39 @@ end
 
 -- characters[guid].sightingSummary: first, last, count, levelMin, levelMax,
 -- hostile (how many rows were), zones = { [mapID or zone name] = rows },
--- days (how many calendar days had a sighting; lastDay is the bookkeeping).
--- Rows must be folded oldest first for `days` to count right.
+-- days (how many calendar days had a sighting; lastDay is the bookkeeping),
+-- rolled = { [tag] = time } (an import's rows folded, Core/Import/Store.lua:
+-- the newest one's time for each run's tag, so importing the journey again
+-- does not write them raw a second time).
+--
+-- Rows must be folded oldest first for `days` to count right. An imported
+-- row can come after newer ones were folded (a roll-up after the import):
+-- its day is counted, but lastDay never goes back, or the next newer row
+-- would count its day a second time. Such a day may be counted twice where
+-- a live row of that same day was folded before; imported rows come from
+-- before the diary began, so it is rare.
+--
+-- The older rows come oldest first among themselves (a person's rows are in
+-- time order), so the day of the last older row folded is kept beside the
+-- summary, in memory only (a weak table, nothing saved): several older rows
+-- of one day count it once (rt60_import, 29 Nov 2026: each imported row of
+-- one day had counted that day again). Still counted twice, besides the
+-- case above: an older day whose rows two roll-ups fold between them.
+local backDay = setmetatable({}, { __mode = "k" })
+
 local function Fold(summary, row)
     local day = DayStart(row.time)
-    if summary.lastDay ~= day then
+    if summary.lastDay == nil or day > summary.lastDay then
         summary.days = (summary.days or 0) + 1
         summary.lastDay = day
+    elseif day < summary.lastDay and backDay[summary] ~= day then
+        summary.days = (summary.days or 0) + 1
+        backDay[summary] = day
+    end
+    if row.imported ~= nil then
+        summary.rolled = summary.rolled or {}
+        local at = summary.rolled[row.imported]
+        if not at or row.time > at then summary.rolled[row.imported] = row.time end
     end
 
     local last = Last(row)
@@ -322,6 +387,12 @@ function Sightings.Summary(guid)
         if stored.zones then
             summary.zones = {}
             for key, n in pairs(stored.zones) do summary.zones[key] = n end
+        end
+        -- Its own copy too: folding the raw rows below must not write
+        -- into the saved summary's.
+        if stored.rolled then
+            summary.rolled = {}
+            for key, t in pairs(stored.rolled) do summary.rolled[key] = t end
         end
     end
 

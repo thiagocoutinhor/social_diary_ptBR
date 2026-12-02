@@ -50,6 +50,10 @@ ns.Locale.Add("deDE", {
         "Nach der nächsten Partie verlieren deine ältesten Punktetafeln nach und nach ihre Fremden. Wer in deinem Tagebuch steht, bleibt darauf.|"
         .. "Nach %d weiteren Partien verlieren deine ältesten Punktetafeln nach und nach ihre Fremden. Wer in deinem Tagebuch steht, bleibt darauf.",
     ["Keep more"] = "Mehr behalten",
+    ["Earlier Pages"] = "Frühere Seiten",
+    ["Road to Sixty remembers the people you grouped with and the road you took before this diary began. Import its pages to fill in that time."] =
+        "Road to Sixty erinnert sich an die Leute, mit denen du in der Gruppe warst, und an den Weg, den du gegangen bist, bevor dieses Tagebuch begann. Importiere seine Seiten, um diese Zeit zu füllen.",
+    ["Go to Import"] = "Zum Import",
 
     -- UI/Journal/Nearby.lua
     ["Dealt with"] = "Mit Kontakt",
@@ -58,10 +62,10 @@ ns.Locale.Add("deDE", {
     ["Grouped with you"] = "War mit dir in der Gruppe",
     -- Core/AutoAdd.lua
     ["minutes in a row##autounit"] = "Minuten am Stück",
-    ["Battlegrounds never count."] = "Schlachtfelder zählen nie.",
     ["Where##autooption"] = "Wo",
     ["Dungeons##autoplace"] = "Dungeons",
     ["Open world##autoplace"] = "Offene Welt",
+    ["Battlegrounds##autoplace"] = "Schlachtfelder",
     ["Raids##autoplace"] = "Schlachtzüge",
     ["grouped with you for %d minute|grouped with you for %d minutes##plural"] = "war %d Minute mit dir in der Gruppe|war %d Minuten mit dir in der Gruppe",
     ["in the open world##autoplace"] = "in der offenen Welt",
@@ -70,6 +74,14 @@ ns.Locale.Add("deDE", {
     ["in the open world and dungeons##autoplace"] = "in der offenen Welt und in Dungeons",
     ["in the open world and raids##autoplace"] = "in der offenen Welt und in Schlachtzügen",
     ["in dungeons and raids##autoplace"] = "in Dungeons und Schlachtzügen",
+    ["in the open world, dungeons and raids##autoplace"] = "in der offenen Welt, in Dungeons und Schlachtzügen",
+    ["in battlegrounds##autoplace"] = "auf Schlachtfeldern",
+    ["in the open world and battlegrounds##autoplace"] = "in der offenen Welt und auf Schlachtfeldern",
+    ["in dungeons and battlegrounds##autoplace"] = "in Dungeons und auf Schlachtfeldern",
+    ["in raids and battlegrounds##autoplace"] = "in Schlachtzügen und auf Schlachtfeldern",
+    ["in the open world, dungeons and battlegrounds##autoplace"] = "in der offenen Welt, in Dungeons und auf Schlachtfeldern",
+    ["in the open world, raids and battlegrounds##autoplace"] = "in der offenen Welt, in Schlachtzügen und auf Schlachtfeldern",
+    ["in dungeons, raids and battlegrounds##autoplace"] = "in Dungeons, in Schlachtzügen und auf Schlachtfeldern",
     ["nowhere##autoplace"] = "nirgends",
     ["grouped with you for %1$d minute %2$s|grouped with you for %1$d minutes %2$s##plural"] = "war %1$d Minute %2$s mit dir in der Gruppe|war %1$d Minuten %2$s mit dir in der Gruppe",
     ["Seen near you"] = "In deiner Nähe gesehen",
@@ -245,6 +257,19 @@ ns.Locale.Add("deDE", {
     ["Pencilled in until %s"] = "Mit Bleistift notiert bis %s",
     ["Strangers are forgotten after %s. Once in your diary, all of this is kept for good."] = "Fremde bleiben %s mit Bleistift notiert, dann werden sie vergessen. Im Tagebuch bleibt all das für immer.",
     ["Add %s to your diary"] = "%s ins Tagebuch eintragen",
+    -- someone a Road to Sixty import keeps
+    ["Kept from Road to Sixty"] = "Aus Road to Sixty bewahrt",
+    ["Imported, so they are not forgotten. Add them to your diary to write about them."] =
+        "Importiert, damit sie nicht vergessen werden. Trag sie ins Tagebuch ein, um über sie zu schreiben.",
+    ["From Road to Sixty"] = "Aus Road to Sixty",
+    ["Grouped %1$d time, %2$s together|Grouped %1$d times, %2$s together##import glimpse##plural"] =
+        "Einmal in der Gruppe, %2$s zusammen|%1$d-mal in der Gruppe, %2$s zusammen",
+    ["Grouped %d time|Grouped %d times##import glimpse##plural"] = "Einmal in der Gruppe|%d-mal in der Gruppe",
+    ["Met before this diary began"] = "Getroffen, bevor dieses Tagebuch begann",
+    ["%d dungeon|%d dungeons##import glimpse##plural"] = "%d Dungeon|%d Dungeons",
+    ["%d raid|%d raids##import glimpse##plural"] = "%d Schlachtzug|%d Schlachtzüge",
+    -- the day as "6. Okt."
+    ["last grouped %s##import glimpse"] = "zuletzt am %s in der Gruppe",
 
     -- UI/Words/Timeline.lua: a row's shared words
     ["%1$dx %2$s"] = "%1$d× %2$s",
@@ -274,6 +299,19 @@ ns.Locale.Add("deDE", {
     ["{You} died (%1$s) %2$s##zone"] = "{Du bist} %2$s gestorben (%1$s)",
     ["{You} died to %s there"] = "{Du bist} dort durch %s gestorben",
     ["{You} died to %1$s %2$s##zone"] = "{Du bist} %2$s durch %1$s gestorben",
+    -- A death by one's own hand (self-kill.md): UI/Words/Timeline.lua, UI/Dungeon/Words.lua
+    ["%1$s died to their own %2$s"] = "%1$s ist durch %2$s gestorben, <1:sein eigenes Werk/ihr eigenes Werk/das eigene Werk>",
+    ["%1$s died to their own %2$s there"] = "%1$s ist dort durch %2$s gestorben, <1:sein eigenes Werk/ihr eigenes Werk/das eigene Werk>",
+    ["%1$s died to their own %2$s %3$s##zone"] = "%1$s ist %3$s durch %2$s gestorben, <1:sein eigenes Werk/ihr eigenes Werk/das eigene Werk>",
+    ["%s died to their own handiwork"] = "%s ist durch <1:sein eigenes Werk/ihr eigenes Werk/eigenes Werk> gestorben",
+    ["%s died to their own handiwork there"] = "%s ist dort durch <1:sein eigenes Werk/ihr eigenes Werk/eigenes Werk> gestorben",
+    ["%1$s died to their own handiwork %2$s##zone"] = "%1$s ist %2$s durch <1:sein eigenes Werk/ihr eigenes Werk/eigenes Werk> gestorben",
+    ["{You} died to {your} own %s"] = "{Du bist} durch %s gestorben, {dein} eigenes Werk",
+    ["{You} died to {your} own %s there"] = "{Du bist} dort durch %s gestorben, {dein} eigenes Werk",
+    ["{You} died to {your} own %1$s %2$s##zone"] = "{Du bist} %2$s durch %1$s gestorben, {dein} eigenes Werk",
+    ["{You} died to {your} own handiwork"] = "{Du bist} durch {dein} eigenes Werk gestorben",
+    ["{You} died to {your} own handiwork there"] = "{Du bist} dort durch {dein} eigenes Werk gestorben",
+    ["{You} died to {your} own handiwork %s##zone"] = "{Du bist} %s durch {dein} eigenes Werk gestorben",
     ["{You} died, probably to %s there"] = "{Du bist} dort gestorben, vermutlich durch %s",
     ["{You} died, probably to %1$s %2$s##zone"] = "{Du bist} %2$s gestorben, vermutlich durch %1$s",
     ["%1$s's %2$s"] = "%2$s von %1$s",
@@ -361,6 +399,9 @@ ns.Locale.Add("deDE", {
     ["Arathi Basin"] = "Arathibecken",
     ["Alterac Valley"] = "Alteractal",
     ["A battleground"] = "Ein Schlachtfeld",
+    -- the battleground as a place phrase: "Zusammen gekämpft im Arathibecken"
+    ["Fought together %s##zone"] = "Zusammen gekämpft %s",
+    ["Fought together in a battleground"] = "Zusammen auf einem Schlachtfeld gekämpft",
     ["%s, on {your} side"] = "%s, auf {deiner} Seite",
     ["%s, against {you}"] = "%s, gegen {dich}",
     ["{your} %s match together"] = "{deine} %s gemeinsame Partie",

@@ -42,6 +42,10 @@
 --                              entry form, the settings page's deletes,
 --                              /sd testdata. UI/Journal/Book.lua refreshes the
 --                              journal and the loose entry sheet.
+--   SD_IMPORT_CHANGED (journeyId)  an import was committed (or failed and
+--                              was taken out) or removed (Core/Import/
+--                              Store.lua). The Import settings page
+--                              refreshes its rows.
 --   SD_PAPER_CHANGED ()        the paper or its grain changed (/sd art, the
 --                              Paper Texture Intensity setting).
 --                              Fired by UI/Style/Art.lua and UI/Style/Book.lua;
@@ -106,7 +110,9 @@
 --                              by it), `killer` the recap's ({ player,
 --                              guid, spell } or a creature's { npcID,
 --                              name, spell, ... } or the world's
---                              { environment }). Fired by the same
+--                              { environment }, or the user's own hand
+--                              { self, spell }: a Hellfire, a Sapper
+--                              Charge). Fired by the same
 --                              feature once combat is over, before the
 --                              death it keeps takes its killer; never
 --                              when no recap came.
@@ -437,8 +443,8 @@ end
 --
 -- The client tells one death more than once: PLAYER_DEAD twice at the
 -- moment, with one death recap behind both, again when the spirit is
--- released, and once more just after a resurrection (Muddy Boots' probe
--- runs on WoW Forever). Each told the deaths' capture of a new death: a
+-- released, and once more just after a resurrection (probe runs on WoW
+-- Forever). Each told the deaths' capture of a new death: a
 -- second fight with the same player, a second cross on the route (#74:
 -- "Lost to ... twice", two cards). So a PLAYER_DEAD is a repeat when
 --   - the user still reads dead or a ghost and no revive has been seen
@@ -518,10 +524,13 @@ ns.On("PLAYER_LOGIN", function()
     -- the rows that held on to it have, and Auto-Add's declined list after
     -- the records (it keeps whoever still has one).
     -- Last, the strangers still tables are packed (Core/Strangers.lua):
-    -- those the roll-up unpacked and kept, a diary whose number is past
-    -- STEPS.diary[6] without having run it, or a save that never heard
-    -- the logout.
-    for _, step in ipairs({ ns.Strangers.Attach, ns.TouchOwnCharacter, ns.Interactions.Prune, ns.Diary.FillSeen,
+    -- those the roll-up unpacked and kept, or a save that never heard the
+    -- logout. (A diary whose number is past this build's is a newer save:
+    -- only the session's copy is packed, never written; Core/DB.lua G2.)
+    -- The save guard (Core/DB.lua, .claude/features/save-guard.md) first:
+    -- a session that saves nothing says so, and a file that did not come
+    -- back is told before TouchOwnCharacter stamps this character as known.
+    for _, step in ipairs({ ns.ReportSaveGuard, ns.CheckLostFiles, ns.Strangers.Attach, ns.TouchOwnCharacter, ns.Interactions.Prune, ns.Diary.FillSeen,
         ns.Sightings.Rollup, ns.Characters.Prune, function() ns.AutoAdd.PruneDeclined() end, ns.Reunions.Prune,
         function() ns.Matches.Expire() ns.Matches.Rollup() end,
         function()

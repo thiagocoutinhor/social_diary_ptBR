@@ -97,6 +97,54 @@ local function Told(m, gates, play, script)
     end
 end
 
+-- An Arathi Basin told from your side (Core/ArathiStory.lua): the example
+-- match's substrate (Dev/TestArathi.lua) as capture writes it. Won, 27
+-- minutes; Tester (the diary) killed you twice from the Alliance side.
+local function ToldArathi(c, start)
+    local A = ns.TestArathi
+    local own = ns.JoinName(ns.Characters.Name(ns.ownGUID)) or "You"
+    local g = start + A.gates
+    local m = Matches.New({ test = true, me = c.me, map = 529, mapName = "Arathi Basin", level = c.level,
+        startedAt = start, faction = 0, winner = A.winner, state = "complete", board = true })
+    m.t0, m.duration = A.gates, A.play
+    m.endedAt = g + A.play
+    m.completeAt = m.endedAt
+    local enemies, seen = {}, {}
+    local function Enemy(name)
+        if name and not seen[name] then seen[name] = true enemies[#enemies + 1] = name end
+    end
+    for _, w in ipairs(A.where) do Matches.Where(m, g + w[1], w[2]) end
+    for _, e in ipairs(A.bases) do Matches.Base(m, g + e[1], e[2], e[3]) end
+    for _, a in ipairs(A.acts) do
+        local who = a[4]
+        if type(who) == "string" then who = Matches.Ref(m, who, own) end
+        Matches.Act(m, g + a[1], a[2], a[3], who)
+    end
+    for _, x in ipairs(A.combat) do Matches.Combat(m, g + x[1], g + x[1] + x[2]) end
+    for _, d in ipairs(A.deaths) do
+        local against = {}
+        for _, n in ipairs(d[3]) do against[#against + 1] = Matches.Ref(m, n, own) Enemy(n) end
+        Enemy(d[2])
+        Matches.Death(m, g + d[1], d[2], against)
+    end
+    for _, x in ipairs(A.blows) do
+        local ref = x[2] and Matches.Ref(m, x[2], own) or ""
+        Enemy(x[2])
+        Matches.Fight(m, { t = A.gates + x[1] - 8, dur = 10, us = { "0" }, them = { ref ~= "" and ref or nil },
+            deaths = { { who = ref, at = A.gates + x[1], killer = "0" } } })
+    end
+    for _, h in ipairs(A.honour) do Matches.Honour(m, g + h[1], h[2]) end
+    m.players[#m.players + 1] = Matches.Pack({ guid = ns.ownGUID, name = own, side = 0, class = "ROGUE", race = "Orc",
+        kb = #A.blows, hk = 45, deaths = #A.deaths, damage = 8261, healing = 114, stats = { [122] = 0, [123] = 0 } })
+    for i, name in ipairs(enemies) do
+        local p = Person(200 + i, 1)
+        p.name = name
+        if name == "Tester Testerson" then p.guid = TestData.GUID end
+        m.players[#m.players + 1] = Matches.Pack(p)
+    end
+    return m
+end
+
 TestData.Register("route", function(c)
     local now = c.now
     local tester = { guid = TestData.GUID, name = "Tester Testerson", side = 0, class = "SHAMAN", race = "Orc",
@@ -164,6 +212,9 @@ TestData.Register("route", function(c)
     for _, n in ipairs(Range(121, 133)) do local p = Person(n, 0) names[#names + 1] = { name = p.name, side = 0, class = p.class } end
     for _, n in ipairs(Range(134, 146)) do local p = Person(n, 1) names[#names + 1] = { name = p.name, side = 1 } end
     Match(ctx, 529, "Arathi Basin", a, 9, nil, {}, {}, { state = "left", rows = names, deaths = { a + 5 * MIN } })
+
+    -- An Arathi told from your side, the evening before.
+    ToldArathi(ctx, now - DAY - 2 * HOUR)
 end)
 
 TestData.Register("remove", function()
@@ -172,3 +223,80 @@ TestData.Register("remove", function()
     end
     if ns.Touch then ns.Touch() end
 end)
+
+-- /sdmeter: the damage meter's deaths right now, and how many names read
+-- plain (Arathi round, 30 Nov 2026: in the match, at its end, nothing was
+-- named). A count only; no name is printed or kept.
+SLASH_SDMETER1 = "/sdmeter"
+SlashCmdList.SDMETER = function()
+    if not (C_DamageMeter and C_DamageMeter.GetAvailableCombatSessions) then print("SD meter: no C_DamageMeter") return end
+    local ok, list = pcall(C_DamageMeter.GetAvailableCombatSessions)
+    if not ok or type(list) ~= "table" or ns.IsSecret(list) then print("SD meter: session list unreadable") return end
+    local sessions, deaths, plain, secret, enemy, recap = 0, 0, 0, 0, 0, 0
+    for _, s in ipairs(list) do
+        local id = ns.Plain(s.sessionID)
+        local okS, sess = pcall(C_DamageMeter.GetCombatSessionFromID, id, 9)
+        if okS and type(sess) == "table" and not ns.IsSecret(sess) then
+            sessions = sessions + 1
+            for _, src in ipairs(sess.combatSources or {}) do
+                deaths = deaths + 1
+                if ns.IsSecret(src.name) then secret = secret + 1 elseif src.name then plain = plain + 1 end
+                if not ns.IsSecret(src.factionGroup) and src.factionGroup ~= nil then enemy = enemy + 1 end
+                if not ns.IsSecret(src.deathRecapID) and src.deathRecapID then recap = recap + 1 end
+            end
+        end
+    end
+    print(("SD meter: %d sessions, %d deaths: %d names plain, %d secret; %d marked enemy, %d with a recap id; in instance: %s")
+        :format(sessions, deaths, plain, secret, enemy, recap, tostring((IsInInstance()))))
+end
+
+-- /sdrescue: names the newest closed Arathi's nameless enemy deaths from
+-- the damage meter, for the match of the 30 Nov 2026 round only (closed
+-- before capture kept its nameless list): the meter's sessions since login
+-- paired with the match's fights in order, a fight named only where its
+-- enemy deaths and its nameless ones are as many. Counts only are printed.
+SLASH_SDRESCUE1 = "/sdrescue"
+SlashCmdList.SDRESCUE = function()
+    local m
+    for _, x in ipairs(Matches.All(ns.ownGUID)) do
+        if x.map == Matches.ARATHI and x.state ~= "open" and not x.test then m = x end
+    end
+    if not m then print("SD rescue: no closed Arathi") return end
+    local ok, list = pcall(C_DamageMeter.GetAvailableCombatSessions)
+    if not ok or type(list) ~= "table" or ns.IsSecret(list) then print("SD rescue: session list unreadable") return end
+    local ids = {}
+    for _, s in ipairs(list) do ids[#ids + 1] = ns.Plain(s.sessionID) end
+    table.sort(ids)
+    local fights = m.fights or {}
+    if #ids ~= #fights then print(("SD rescue: %d sessions, %d fights; not paired"):format(#ids, #fights)) return end
+    local own = Matches.Name(ns.NameFromUnit("player"))
+    local named, skipped = 0, 0
+    for i, line in ipairs(fights) do
+        local okS, sess = pcall(C_DamageMeter.GetCombatSessionFromID, ids[i], 9)
+        local enemies = {}
+        if okS and type(sess) == "table" and not ns.IsSecret(sess) then
+            for _, src in ipairs(sess.combatSources or {}) do
+                if not ns.IsSecret(src.factionGroup) and src.factionGroup ~= nil and not ns.IsSecret(src.name) then
+                    enemies[#enemies + 1] = Matches.Name(src.name)
+                end
+            end
+        end
+        local slots = {}
+        local deaths = line:match(";([^;]*)$") or ""
+        local k = 0
+        for d in deaths:gmatch("[^,]+") do
+            k = k + 1
+            if d:match("^:") then slots[#slots + 1] = k end
+        end
+        if #slots == #enemies then
+            for j, slot in ipairs(slots) do
+                local who = enemies[j] and Matches.Ref(m, enemies[j], own)
+                if who and Matches.NameDeath(m, i, slot, who) then named = named + 1 end
+            end
+        else
+            skipped = skipped + #slots
+        end
+    end
+    if ns.Touch then ns.Touch() end
+    print(("SD rescue: named %d enemy deaths; %d left nameless (fights whose counts differ)"):format(named, skipped))
+end
